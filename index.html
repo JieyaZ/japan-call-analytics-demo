@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive UI demo of a Japanese call analytics workflow, using synthetic data.">
+  <meta name="theme-color" content="#f4f6f4">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Japanese Call Analytics | Interactive Demo</title>
+  <link rel="stylesheet" href="assets/demo.css">
+  <script src="assets/demo.js" defer></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-content">
+      <a class="brand" href="#top"><span aria-hidden="true">JA</span> Japanese Call Analytics</a>
+      <nav aria-label="Page navigation">
+        <a href="#demo">Interactive demo</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#research">Research</a>
+        <a href="#walkthroughs">Walkthroughs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="demo-layout" id="demo">
+      <section class="project-intro" aria-labelledby="project-title">
+        <h1 id="project-title">Japanese Call Analytics</h1>
+        <p class="summary">See how a call analysis task goes from a recording package to agent-level results.</p>
+        <p>I designed and implemented the application and analysis pipeline.</p>
+        <p class="demo-note"><strong>Uses synthetic data.</strong> The demo runs in your browser with built-in examples.</p>
+      </section>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <header class="workspace-header"><h2 id="workspace-title">Analysis workspace</h2></header>
+        <p class="noscript" id="demo-fallback">Open this page in a web browser with JavaScript enabled to run the interactive demo.</p>
+        <div id="demo-controls" hidden>
+          <section class="screen" id="sample-screen" aria-labelledby="sample-title">
+            <h3 id="sample-title" tabindex="-1">Start a sample analysis</h3>
+            <p>The sample package represents 24 fictional calls.</p>
+            <dl class="package">
+              <div><dt>Call metadata</dt><dd>sample_calls.csv</dd></div>
+              <div><dt>Call recordings</dt><dd>sample_audio.zip</dd></div>
+            </dl>
+            <div class="actions">
+              <button class="primary" type="button" id="run-demo">Run sample analysis</button>
+              <button class="secondary" type="button" data-screen="results">View sample results</button>
+            </div>
+          </section>
+
+          <section class="screen" id="status-screen" aria-labelledby="status-title" hidden>
+            <h3 id="status-title" tabindex="-1">Analysis progress</h3>
+            <p id="demo-status" role="status">Preparing the sample…</p>
+            <progress id="demo-progress" value="0" max="4" aria-label="Simulated progress"></progress>
+            <ol class="stages">
+              <li>Validate the sample package</li>
+              <li>Process the recordings</li>
+              <li>Extract call features</li>
+              <li>Prepare agent-level results</li>
+            </ol>
+            <button class="secondary" type="button" data-screen="sample">Cancel demo</button>
+          </section>
+
+          <section class="screen" id="results-screen" aria-labelledby="results-title" hidden>
+            <div class="screen-heading">
+              <h3 id="results-title" tabindex="-1">Agent performance overview</h3>
+              <button class="link-button" data-screen="history" type="button">Sample history</button>
+            </div>
+            <p>Run DEMO-001 · 24 sample calls · Illustrative results</p>
+            <label class="model-picker">Example model
+              <span class="select-wrap">
+                <select id="example-model">
+                  <option value="a">Model A</option>
+                  <option value="b">Model B</option>
+                </select>
+              </span>
+            </label>
+            <div id="result-cards" class="result-cards"></div>
+            <button class="secondary" data-screen="sample" type="button">Start over</button>
+          </section>
+
+          <section class="screen" id="history-screen" aria-labelledby="history-title" hidden>
+            <h3 id="history-title" tabindex="-1">Sample history</h3>
+            <p>One completed example is available to explore.</p>
+            <div class="history-row">
+              <div><strong>DEMO-001</strong><small>24 sample calls</small></div>
+              <button class="secondary" data-screen="results" type="button">View results</button>
+            </div>
+            <button class="link-button" data-screen="sample" type="button">Back to sample package</button>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">How the analysis works</h2>
+      <ol class="workflow-grid" role="list">
+        <li>
+          <h3>Match the inputs</h3>
+          <p>Pair a CSV of call details with the matching Japanese call recordings in a ZIP archive.</p>
+        </li>
+        <li>
+          <h3>Process the speech</h3>
+          <p>Transcribe the recordings and identify when each speaker is talking.</p>
+        </li>
+        <li>
+          <h3>Summarise the calls</h3>
+          <p>Turn each conversation into measurable features and combine evidence across calls for each agent.</p>
+        </li>
+        <li>
+          <h3>Review the results</h3>
+          <p>See each agent’s predicted performance category, average probability and confidence interval.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="research" id="research" aria-labelledby="research-title">
+      <h2 id="research-title">From raw data to model evaluation</h2>
+      <div class="research-grid">
+        <article class="research-card">
+          <h3>Build the training dataset</h3>
+          <p>We match raw recordings to call records, clean the metadata and align the transcripts with speaker timestamps. Then we extract features from both audio and text at three levels.</p>
+          <dl class="feature-levels">
+            <div>
+              <dt>Segment level</dt>
+              <dd>Measure pitch, vocal energy and pauses within a speech segment, and estimate emotion from its audio and transcript separately.</dd>
+            </div>
+            <div>
+              <dt>Speaker level</dt>
+              <dd>Combine segments by speaker to measure speaking-time share, typical turn length and changes in estimated emotion over the call.</dd>
+            </div>
+            <div>
+              <dt>Conversation level</dt>
+              <dd>Use the sequence of turns to measure how quickly participants respond to one another and summarise emotion across the call.</dd>
+            </div>
+          </dl>
+          <p>We join the selected features with call metadata and performance labels to form the call-level training table. The training pipeline also exports timestamped sentences separately.</p>
+        </article>
+        <article class="research-card">
+          <h3>Train a binary classifier for sales performance</h3>
+          <p>We train models on features from sales calls labelled with the sales agent’s performance category: Best Performance or Under Performance. During evaluation, we hold out each test agent’s calls from model training and use a majority vote across those calls to assign one category to that agent.</p>
+        </article>
+      </div>
+
+      <article class="evaluation-card" aria-labelledby="evaluation-title">
+        <div class="evaluation-heading">
+          <p class="evaluation-score"><strong>80.3%</strong><span>Best observed agent-level accuracy</span></p>
+          <div>
+            <h3 id="evaluation-title">Offline model evaluation</h3>
+            <p>Logistic Regression reached 80.3% mean accuracy at a sample size of 190 call records per agent, across 10 repeated sampling runs. These results describe the evaluated dataset.</p>
+          </div>
+        </div>
+        <figure>
+          <div class="chart-scroll" tabindex="0" role="region" aria-label="Model accuracy chart">
+            <img src="assets/model-performance.png" width="1642" height="984" loading="lazy" alt="Line chart comparing seven classifiers across call sample sizes. Logistic Regression has the highest observed agent-level accuracy, 80.3% at a sample size of 190.">
+          </div>
+          <figcaption>Logistic Regression generally improved as the sample size grew and stayed near 80% at the larger sample sizes.</figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <section class="walkthroughs" id="walkthroughs" aria-labelledby="walkthrough-title">
+      <h2 id="walkthrough-title">UI walkthroughs</h2>
+      <div class="walkthrough-grid">
+        <details class="walkthrough" data-image="assets/upload-analysis.gif">
+          <summary>
+            <span><strong>Upload and progress</strong><small>From sample files to completed analysis</small></span>
+            <span class="clip-action">Show animation</span>
+          </summary>
+          <figure><template><img width="960" height="675" alt="Simulated upload of two example files, followed by progress through the analysis screens."></template></figure>
+          <noscript><p><a href="assets/upload-analysis.gif">Open the upload animation</a></p></noscript>
+        </details>
+        <details class="walkthrough" data-image="assets/results-dashboard.gif">
+          <summary>
+            <span><strong>Results and history</strong><small>Switch between models and revisit a completed task</small></span>
+            <span class="clip-action">Show animation</span>
+          </summary>
+          <figure><template><img width="960" height="675" alt="Synthetic agent result cards change when the model is switched, and a sample result is reopened from history."></template></figure>
+          <noscript><p><a href="assets/results-dashboard.gif">Open the results animation</a></p></noscript>
+        </details>
+      </div>
+    </section>
+
+    <section class="project-access" aria-labelledby="project-access-title">
+      <h2 id="project-access-title">GitHub and project enquiries</h2>
+      <p><a class="repository-link" href="https://github.com/JieyaZ/japan-call-analytics">JieyaZ/japan-call-analytics</a> · Private repository</p>
+      <p>The project’s intellectual property is jointly owned by Western Sydney University and DLOSS, so the GitHub repository is private. If you would like more details or want to discuss the implementation or source code, please contact me. My GitHub profile is <a href="https://github.com/JieyaZ">JieyaZ</a>.</p>
+      <p><strong>Data confidentiality.</strong> The original research database, including raw call records and recordings, is confidential and cannot be shared.</p>
+    </section>
+  </main>
+
+  <template id="result-card">
+    <article class="result-card">
+      <div class="agent-heading"><span class="agent-avatar" aria-hidden="true"></span><h4></h4><span class="result-label"></span></div>
+      <dl><div><dt>Average probability</dt><dd class="probability"></dd></div><div><dt>95% confidence interval</dt><dd class="interval"></dd></div></dl>
+    </article>
+  </template>
+  <footer class="wrap">Japanese Call Analytics · UI Demo</footer>
+</body>
+</html>
